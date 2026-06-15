@@ -1,0 +1,147 @@
+{
+  "commit": "abc1234",
+  "consumes": [],
+  "contracts": {
+    "dto:Sample.Dtos.OrderDto": {
+      "content_hash": "538051c18d63dff768cbedcc410327b626c81ae6c878b2ee65c383d35b9fb4e7",
+      "endpoint": null,
+      "file": "src/Dtos/OrderDto.cs",
+      "id": "dto:Sample.Dtos.OrderDto",
+      "kind": "dto",
+      "name": "OrderDto",
+      "namespace": "Sample.Dtos",
+      "notes": null,
+      "properties": [
+        {
+          "name": "CustomerName",
+          "nullable": false,
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "Id",
+          "nullable": false,
+          "required": true,
+          "type": "Guid"
+        },
+        {
+          "name": "Notes",
+          "nullable": true,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "Total",
+          "nullable": false,
+          "required": true,
+          "type": "decimal"
+        }
+      ]
+    },
+    "dto:Sample.Dtos.ProductDto": {
+      "content_hash": "e6a94ce53d65198ec437b2454e65f017bc64222e3aa13c138c64ae0b7f9be342",
+      "endpoint": null,
+      "file": "src/Dtos/ProductDto.cs",
+      "id": "dto:Sample.Dtos.ProductDto",
+      "kind": "dto",
+      "name": "ProductDto",
+      "namespace": "Sample.Dtos",
+      "notes": null,
+      "properties": [
+        {
+          "name": "Id",
+          "nullable": false,
+          "required": true,
+          "type": "Guid"
+        },
+        {
+          "name": "Name",
+          "nullable": false,
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "Price",
+          "nullable": false,
+          "required": true,
+          "type": "decimal"
+        }
+      ]
+    },
+    "endpoint:GET:/api/v1/orders/{id}": {
+      "content_hash": "4a89d466275485992816d96dfa0e1ce7d4abc72c2aab0277917435b1db16adbb",
+      "endpoint": {
+        "request_type": null,
+        "response_types": {
+          "200": "OrderDto"
+        },
+        "route": "/api/v1/orders/{id}",
+        "verb": "GET"
+      },
+      "file": "src/Controllers/OrdersController.cs",
+      "id": "endpoint:GET:/api/v1/orders/{id}",
+      "kind": "endpoint",
+      "name": "Sample.Controllers.OrdersController.GetOrder",
+      "namespace": "Sample.Controllers",
+      "notes": null,
+      "properties": []
+    },
+    "endpoint:POST:/api/v1/orders": {
+      "content_hash": "c6d313aed55b4c4d3a517ff4c6af67e26be1c1accbcc5e2404bea890d51abd11",
+      "endpoint": {
+        "request_type": "OrderDto",
+        "response_types": {
+          "201": "OrderDto"
+        },
+        "route": "/api/v1/orders",
+        "verb": "POST"
+      },
+      "file": "src/Controllers/OrdersController.cs",
+      "id": "endpoint:POST:/api/v1/orders",
+      "kind": "endpoint",
+      "name": "Sample.Controllers.OrdersController.CreateOrder",
+      "namespace": "Sample.Controllers",
+      "notes": null,
+      "properties": []
+    },
+    "event:Sample.Events.OrderCreatedEvent": {
+      "content_hash": "40924e42464146d03a2bb06bd31bb0a0092c3de235c1f422585e175b0ab73e8d",
+      "endpoint": null,
+      "file": "src/Events/OrderCreatedEvent.cs",
+      "id": "event:Sample.Events.OrderCreatedEvent",
+      "kind": "event",
+      "name": "OrderCreatedEvent",
+      "namespace": "Sample.Events",
+      "notes": null,
+      "properties": [
+        {
+          "name": "CustomerName",
+          "nullable": false,
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "OccurredAt",
+          "nullable": false,
+          "required": true,
+          "type": "DateTime"
+        },
+        {
+          "name": "OrderId",
+          "nullable": false,
+          "required": true,
+          "type": "Guid"
+        },
+        {
+          "name": "Total",
+          "nullable": false,
+          "required": true,
+          "type": "decimal"
+        }
+      ]
+    }
+  },
+  "generated_at": "2026-01-01T00:00:00+00:00",
+  "tool_version": "1.0.0",
+  "version": "2"
+}
