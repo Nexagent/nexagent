@@ -1,0 +1,21 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install hatch
+      - run: hatch build
+      # Internal PyPI index URL + credentials come from repository secrets.
+      - run: pip install twine && twine upload --repository-url "$PYPI_INDEX_URL" dist/*
+        env:
+          PYPI_INDEX_URL: ${{ secrets.INTERNAL_PYPI_URL }}
+          TWINE_USERNAME: ${{ secrets.INTERNAL_PYPI_USERNAME }}
+          TWINE_PASSWORD: ${{ secrets.INTERNAL_PYPI_PASSWORD }}

@@ -1,0 +1,54 @@
+# Include this template from your .gitlab-ci.yml:
+#   include:
+#     - local: ci/gitlab/.impact-agent.gitlab-ci.yml
+#
+# Requires a project/group access token with `api` scope in IMPACT_AGENT_MR_TOKEN
+# to post merge request notes.
+
+impact-analysis:
+  image: python:3.11
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_DEPTH: 0 # merge-base needed for the baseline diff
+  script:
+    - pip install pipx && pipx install impact-agent
+    - export PATH="$PATH:/root/.local/bin"
+    - impact-agent ci --output-format github --output report.md
+  after_script:
+    # Update a single note per MR, identified by the <!-- impact-agent --> marker.
+    - |
+      python - <<'EOF'
+      import json, os, urllib.request, urllib.parse
+
+      token = os.environ.get("IMPACT_AGENT_MR_TOKEN")
+      if not token:
+          print("IMPACT_AGENT_MR_TOKEN not set; skipping MR note")
+          raise SystemExit(0)
+
+      api = os.environ["CI_API_V4_URL"]
+      project = urllib.parse.quote_plus(os.environ["CI_PROJECT_ID"])
+      mr = os.environ["CI_MERGE_REQUEST_IID"]
+      body = open("report.md", encoding="utf-8").read()
+
+      def req(method, url, payload=None):
+          data = json.dumps(payload).encode() if payload else None
+          r = urllib.request.Request(url, data=data, method=method,
+                                     headers={"PRIVATE-TOKEN": token,
+                                              "Content-Type": "application/json"})
+          with urllib.request.urlopen(r) as resp:
+              return json.loads(resp.read())
+
+      notes = req("GET", f"{api}/projects/{project}/merge_requests/{mr}/notes?per_page=100")
+      existing = next((n for n in notes if "<!-- impact-agent -->" in (n.get("body") or "")), None)
+      if existing:
+          req("PUT", f"{api}/projects/{project}/merge_requests/{mr}/notes/{existing['id']}",
+              {"body": body})
+      else:
+          req("POST", f"{api}/projects/{project}/merge_requests/{mr}/notes", {"body": body})
+      EOF
+  artifacts:
+    when: always
+    paths:
+      - report.md

@@ -1,0 +1,45 @@
+# Copy this workflow into .github/workflows/impact-analysis.yml of a repo
+# managed by impact-agent.
+#
+# Required permissions: pull-requests: write (for the sticky comment).
+# Exit codes: 0 clean • 1 warnings • 2 breaking • 3 snapshot drift • 4 config error.
+
+name: Impact Analysis
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # merge-base needed for the baseline diff
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pipx install impact-agent
+      - name: Run impact analysis
+        id: impact
+        run: impact-agent ci --output-format github --output report.md
+        env:
+          IMPACT_AGENT_GIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Updates a single sticky comment per PR (identified by the hidden
+      # <!-- impact-agent --> marker that impact-agent embeds in the report).
+      - name: Post sticky PR comment
+        if: always()
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          path: report.md
+      # Alternative without the marketplace action:
+      #   gh pr comment ${{ github.event.number }} --edit-last --body-file report.md \
+      #     || gh pr comment ${{ github.event.number }} --body-file report.md
+      - name: Upload full report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: impact-report
+          path: report.md
